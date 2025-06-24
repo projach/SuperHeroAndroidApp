@@ -1,0 +1,21 @@
+package com.plum.superheroapp.data.model
+
+import com.google.gson.annotations.SerializedName
+
+data class SuperHeroesDTO(
+    @SerializedName("offset") val offset: Int? = null,
+    @SerializedName("limit") val limit: Int? = null,
+    @SerializedName("results") val superHeroes: List<SuperHeroDTO>? = null
+)
+
+data class SuperHeroDTO(
+    @SerializedName("id") val id: Int? = null,
+    @SerializedName("name") val name: String? = null,
+    @SerializedName("description") val description: String? = null,
+    @SerializedName("thumbnail") val thumbnail: ThumbnailDTO? = null,
+)
+
+data class ThumbnailDTO(
+    @SerializedName("path") val path: String? = null,
+    @SerializedName("extension") val extension: String? = null
+)

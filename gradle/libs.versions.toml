@@ -7,6 +7,10 @@ coreKtx = "1.16.0"
 lifecycleRuntimeKtx = "2.9.1"
 material = "1.12.0"
 
+hilt = "2.56.2"
+retrofit = "2.11.0"
+converterGson = "2.9.0"
+
 [libraries]
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-material = { module = "androidx.compose.material:material" }
@@ -18,6 +22,11 @@ material = { module = "com.google.android.material:material", version.ref = "mat
 ui = { module = "androidx.compose.ui:ui" }
 ui-graphics = { module = "androidx.compose.ui:ui-graphics" }
 ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+
+hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
+hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
+retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
+converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "converterGson" }
 
 [plugins]
 org-jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
