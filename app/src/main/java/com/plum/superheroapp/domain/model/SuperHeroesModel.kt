@@ -1,8 +1,7 @@
 package com.plum.superheroapp.domain.model
 
-import com.google.gson.annotations.SerializedName
+import com.plum.superheroapp.data.model.MarvelSuperHeroesDto
 import com.plum.superheroapp.data.model.SuperHeroDTO
-import com.plum.superheroapp.data.model.SuperHeroesDTO
 import com.plum.superheroapp.data.model.ThumbnailDTO
 
 data class SuperHeroesModel(
@@ -21,14 +20,14 @@ data class SuperHeroModel(
 )
 
 data class ThumbnailModel(
-    val path: String = INVALID_STRING,
+    val imgUrl: String = INVALID_STRING
 )
 
-fun SuperHeroesDTO.toModel(): SuperHeroesModel =
+fun MarvelSuperHeroesDto.toModel() : SuperHeroesModel =
     SuperHeroesModel(
-        offset = this.offset ?: INVALID_INT,
-        limit = this.limit ?: INVALID_INT,
-        superHero = this.superHeroes?.map { it.toModel() } ?: emptyList()
+        offset = this.superHeroesData?.offset ?: INVALID_INT,
+        limit = this.superHeroesData?.limit ?: INVALID_INT,
+        superHero = this.superHeroesData?.superHeroes?.map { it.toModel() } ?: emptyList()
     )
 
 private fun SuperHeroDTO.toModel(): SuperHeroModel =
@@ -41,7 +40,7 @@ private fun SuperHeroDTO.toModel(): SuperHeroModel =
 
 private fun ThumbnailDTO.toModel(): ThumbnailModel =
     ThumbnailModel(
-        path = this.path ?: INVALID_STRING
+        imgUrl = "${this.imgUrl?.replaceFirst("http://","https://") ?: INVALID_STRING}.${this.extension}"
     )
 
 

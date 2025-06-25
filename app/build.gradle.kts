@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.gradle.plugin)
     alias(libs.plugins.org.jetbrains.kotlin.android)
@@ -21,6 +23,12 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        //get api key from local.properties
+        val properties = Properties()
+        properties.load(project.rootProject.file("local.properties").inputStream())
+        buildConfigField("String", "PRIVATE_API_KEY", properties.getProperty("PRIVATE_API_KEY"))
+        buildConfigField("String", "PUBLIC_API_KEY", properties.getProperty("PUBLIC_API_KEY"))
     }
 
     buildTypes {
@@ -38,6 +46,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         resources {
@@ -59,6 +68,16 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.material3.android)
+
+    //show images and download
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+
+    //database
+    implementation(libs.androidx.room.runtime)
+
 
     ksp(libs.hilt.compiler)
 

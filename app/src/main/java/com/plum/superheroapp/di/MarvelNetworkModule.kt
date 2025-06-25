@@ -1,7 +1,6 @@
 package com.plum.superheroapp.di
 
 import com.plum.superheroapp.data.source.remote.MarvelApi
-import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -24,6 +23,6 @@ object MarvelNetworkModule {
 
     @Provides
     @Singleton
-    fun provideEndpoints(retrofit: Retrofit): MarvelApi =
+    fun provideMarvelEndpoints(retrofit: Retrofit): MarvelApi =
         retrofit.create(MarvelApi::class.java)
 }
