@@ -2,7 +2,8 @@ package com.plum.superheroapp.ui.heroList
 
 import com.plum.superheroapp.domain.model.SuperHeroModel
 
-sealed interface SuperHeroListUiState {
-    data object Loading : SuperHeroListUiState
-    data class ShowHeroes(val heroesModel: List<SuperHeroModel>): SuperHeroListUiState
-}
+data class SuperHeroListUiState(
+    val isLoading: Boolean = false,
+    val heroesList: List<SuperHeroModel> = emptyList(),
+    val squadList: List<SuperHeroModel> = emptyList()
+)
