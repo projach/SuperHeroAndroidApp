@@ -22,13 +22,13 @@ class SuperHeroDetailsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(SuperHeroDetailsUiState())
     val uiState: StateFlow<SuperHeroDetailsUiState> get() = _uiState.asStateFlow()
 
-    private lateinit var superHero: SuperHeroModel
-
     fun getIsSuperHeroInSquad(superHero: SuperHeroModel) {
-        this.superHero = superHero
         viewModelScope.launch {
             _uiState.value =
-                _uiState.value.copy(isHeroOnSquad = getIsSuperHeroInSquadUseCase.invoke(superHero.id))
+                _uiState.value.copy(
+                    isHeroOnSquad = getIsSuperHeroInSquadUseCase.invoke(superHero.id),
+                    superHero = superHero
+                )
         }
     }
 
@@ -39,7 +39,7 @@ class SuperHeroDetailsViewModel @Inject constructor(
                 _uiState.value =
                     _uiState.value.copy(isConfirmationNeeded = true)
             } else {
-                setSquadSuperHeroUseCase.invoke(superHero)
+                setSquadSuperHeroUseCase.invoke(uiState.value.superHero)
                 _uiState.value =
                     _uiState.value.copy(isHeroOnSquad = true)
             }
@@ -53,7 +53,7 @@ class SuperHeroDetailsViewModel @Inject constructor(
             return
         }
         viewModelScope.launch {
-            deleteSquadSuperHeroUseCase.invoke(superHero.id)
+            deleteSquadSuperHeroUseCase.invoke(uiState.value.superHero.id)
             _uiState.value =
                 SuperHeroDetailsUiState(isHeroOnSquad = false, isConfirmationNeeded = false)
         }

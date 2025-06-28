@@ -55,6 +55,7 @@ fun DetailsScreen(navController: NavController, superHero: SuperHeroModel) {
     LaunchedEffect(key1 = true) {
         viewModel.getIsSuperHeroInSquad(superHero)
     }
+
     if (uiState.isConfirmationNeeded) {
         Box {
             ConfirmView(onConfirmation = {
@@ -72,7 +73,7 @@ fun DetailsScreen(navController: NavController, superHero: SuperHeroModel) {
     ) {
         Box {
             TopView(
-                imgUrl = superHero.imgUrl,
+                imgUrl = uiState.superHero.imgUrl,
                 modifier = Modifier
                     .height(360.dp)
                     .fillMaxWidth()
@@ -89,13 +90,13 @@ fun DetailsScreen(navController: NavController, superHero: SuperHeroModel) {
             )
         }
         HeroDetailsView(
-            name = superHero.name,
+            name = uiState.superHero.name,
             buttonColor = ButtonDefaults.buttonColors().copy(
                 containerColor = if (uiState.isHeroOnSquad) DangerLight else BrandLight
             ),
             statusText = if (uiState.isHeroOnSquad) LocalContext.current.resources.getString(R.string.fire_from_squad)
             else LocalContext.current.resources.getString(R.string.hire_to_squad),
-            descriptionTxt = superHero.description.ifEmpty {
+            descriptionTxt = uiState.superHero.description.ifEmpty {
                 LocalContext.current.resources.getString(
                     R.string.empty_bio
                 )
