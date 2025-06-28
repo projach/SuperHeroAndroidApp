@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">superheroapp</string>
+    <string name="empty_bio">empty biography</string>
+    <string name="fire_from_squad">🔥 Fire from Squad</string>
+    <string name="hire_to_squad">💪 Hire to Squad</string>
+    <string name="top_bar_label">Superhero Squad Maker</string>
+    <string name="my_squad">My Squad</string>
 </resources>
