@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.android.gradle.plugin)
     alias(libs.plugins.org.jetbrains.kotlin.android)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.kotlin.serialization)
+
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
 }
@@ -65,11 +67,16 @@ dependencies {
     implementation(libs.ui.graphics)
     implementation(libs.ui.tooling.preview)
     implementation(libs.androidx.material)
-    implementation(libs.hilt.android)
+    implementation(libs.androidx.material3.android)
+
+    //api
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
+
+    //di
     implementation(libs.androidx.hilt.navigation.compose)
-    implementation(libs.androidx.material3.android)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
 
     //show images and download
     implementation(libs.coil.compose)
@@ -77,9 +84,13 @@ dependencies {
 
     //database
     implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
 
+    //navigation
+    implementation(libs.navigation.compose)
 
-    ksp(libs.hilt.compiler)
+    //
+    implementation(libs.kotlinx.serialization.json)
 
     debugImplementation(libs.androidx.ui.tooling)
 }
