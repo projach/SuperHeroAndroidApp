@@ -14,16 +14,23 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -43,10 +50,19 @@ import com.plum.superheroapp.ui.theme.Typography
 @Composable
 fun DetailsScreen(navController: NavController, superHero: SuperHeroModel) {
     val viewModel: SuperHeroDetailsViewModel = hiltViewModel()
-    val isSuperHeroOnSquad by viewModel.isHeroOnSquad.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(key1 = true) {
         viewModel.getIsSuperHeroInSquad(superHero)
+    }
+    if (uiState.isConfirmationNeeded) {
+        Box {
+            ConfirmView(onConfirmation = {
+                viewModel.onConfirmation(true)
+            }, onDismissal = {
+                viewModel.onConfirmation(false)
+            })
+        }
     }
 
     Column(
@@ -75,9 +91,9 @@ fun DetailsScreen(navController: NavController, superHero: SuperHeroModel) {
         HeroDetailsView(
             name = superHero.name,
             buttonColor = ButtonDefaults.buttonColors().copy(
-                containerColor = if (isSuperHeroOnSquad) DangerLight else BrandLight
+                containerColor = if (uiState.isHeroOnSquad) DangerLight else BrandLight
             ),
-            statusText = if (isSuperHeroOnSquad) LocalContext.current.resources.getString(R.string.fire_from_squad)
+            statusText = if (uiState.isHeroOnSquad) LocalContext.current.resources.getString(R.string.fire_from_squad)
             else LocalContext.current.resources.getString(R.string.hire_to_squad),
             descriptionTxt = superHero.description.ifEmpty {
                 LocalContext.current.resources.getString(
@@ -93,27 +109,55 @@ fun DetailsScreen(navController: NavController, superHero: SuperHeroModel) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfirmView(
-    onConfirmation: () -> Unit
-){
-    BasicAlertDialog(
-        onDismissRequest = {}
-    ){
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            TextButton(
-                onClick = { },
-                modifier = Modifier.padding(8.dp),
-            ) {
-                Text("Dismiss")
+    onConfirmation: () -> Unit,
+    onDismissal: () -> Unit
+) {
+    val openDialog = remember { mutableStateOf(true) }
+
+    if (openDialog.value) {
+        BasicAlertDialog(
+            onDismissRequest = {
+                onDismissal.invoke()
+                openDialog.value = false
             }
-            TextButton(
-                onClick = { onConfirmation() },
-                modifier = Modifier.padding(8.dp),
+        ) {
+            Surface(
+                modifier = Modifier
+                    .wrapContentWidth()
+                    .wrapContentHeight(),
+                tonalElevation = AlertDialogDefaults.TonalElevation
             ) {
-                Text("Confirm")
+                Column {
+                    Text(
+                        text = LocalContext.current.getString(R.string.confirmation_label),
+                        style = Typography.h3,
+                        modifier = Modifier.padding(6.dp).align(Alignment.CenterHorizontally)
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        TextButton(
+                            onClick = {
+                                onDismissal.invoke()
+                                openDialog.value = false
+                            },
+                            modifier = Modifier.padding(8.dp),
+                        ) {
+                            Text("Dismiss")
+                        }
+                        TextButton(
+                            onClick = {
+                                onConfirmation()
+                                openDialog.value = false
+                            },
+                            modifier = Modifier.padding(8.dp),
+                        ) {
+                            Text("Confirm")
+                        }
+                    }
+                }
             }
         }
     }

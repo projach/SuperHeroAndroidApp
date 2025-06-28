@@ -18,28 +18,44 @@ class SuperHeroDetailsViewModel @Inject constructor(
     private val getIsSuperHeroInSquadUseCase: GetIsSuperHeroInSquadUseCase,
     private val setSquadSuperHeroUseCase: SetSquadSuperHeroUseCase,
     private val deleteSquadSuperHeroUseCase: DeleteSquadSuperHeroUseCase
-): ViewModel() {
-    private val _isHeroOnSquad = MutableStateFlow(false)
-    val isHeroOnSquad: StateFlow<Boolean> get() = _isHeroOnSquad.asStateFlow()
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(SuperHeroDetailsUiState())
+    val uiState: StateFlow<SuperHeroDetailsUiState> get() = _uiState.asStateFlow()
+
     private lateinit var superHero: SuperHeroModel
 
-    fun getIsSuperHeroInSquad(superHero: SuperHeroModel){
+    fun getIsSuperHeroInSquad(superHero: SuperHeroModel) {
         this.superHero = superHero
         viewModelScope.launch {
-            _isHeroOnSquad.value = getIsSuperHeroInSquadUseCase.invoke(superHero.id)
+            _uiState.value =
+                _uiState.value.copy(isHeroOnSquad = getIsSuperHeroInSquadUseCase.invoke(superHero.id))
         }
     }
 
-    fun onSquadButtonPress(){
+    fun onSquadButtonPress() {
         viewModelScope.launch {
-            if (isHeroOnSquad.value){
-                deleteSquadSuperHeroUseCase.invoke(superHero.id)
-                _isHeroOnSquad.value = false
+            if (_uiState.value.isHeroOnSquad) {
+//                deleteSquadSuperHeroUseCase.invoke(superHero.id)
+                _uiState.value =
+                    _uiState.value.copy(isConfirmationNeeded = true)
             } else {
                 setSquadSuperHeroUseCase.invoke(superHero)
-                _isHeroOnSquad.value = true
+                _uiState.value =
+                    _uiState.value.copy(isHeroOnSquad = true)
             }
         }
+    }
 
+    fun onConfirmation(isConfirmed: Boolean) {
+        if (!isConfirmed) {
+            _uiState.value =
+                _uiState.value.copy(isConfirmationNeeded = false)
+            return
+        }
+        viewModelScope.launch {
+            deleteSquadSuperHeroUseCase.invoke(superHero.id)
+            _uiState.value =
+                SuperHeroDetailsUiState(isHeroOnSquad = false, isConfirmationNeeded = false)
+        }
     }
 }
