@@ -1,6 +1,6 @@
 package com.plum.superheroapp.domain
 
-import com.plum.superheroapp.domain.model.SuperHeroesModel
+import com.plum.superheroapp.domain.model.SuperHeroModel
 
 interface SuperHeroesRepository {
     suspend fun fetchMarvelCharacters(
@@ -8,5 +8,21 @@ interface SuperHeroesRepository {
         hash: String,
         apiKey: String,
         limit: Int,
-    ) : SuperHeroesModel
+        offset: Int
+    ): List<SuperHeroModel>
+
+    suspend fun setSquadSuperHero(
+        id: Int,
+        name: String,
+        description: String,
+        imgUrl: String
+    )
+
+    suspend fun deleteSquadSuperHero(
+        id: Int
+    )
+
+    suspend fun getSuperHeroesSquad() : List<SuperHeroModel>
+
+    suspend fun getIsSuperHeroInSquad(id: Int) : Boolean
 }
