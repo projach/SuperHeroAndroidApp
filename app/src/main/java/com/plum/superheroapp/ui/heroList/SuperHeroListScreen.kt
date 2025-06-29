@@ -21,6 +21,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.plum.superheroapp.R
 import com.plum.superheroapp.SuperHeroDetails
+import com.plum.superheroapp.ui.composables.LoadingOverlay
+import com.plum.superheroapp.ui.composables.SuperHeroesList
+import com.plum.superheroapp.ui.composables.SuperHeroesSquadList
 import com.plum.superheroapp.ui.theme.BrandLight
 import com.plum.superheroapp.ui.theme.Typography
 
@@ -30,7 +33,7 @@ fun HeroListScreen(navController: NavController) {
     val viewModel: SuperHeroListViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LifecycleResumeEffect(key1 = null){
+    LifecycleResumeEffect(key1 = null) {
         //call on OnResume after coming back from details screen
         viewModel.refreshSquad()
         onPauseOrDispose {}
@@ -63,7 +66,7 @@ fun HeroListScreen(navController: NavController) {
                     .padding(innerPadding)
                     .fillMaxSize()
             ) {
-                if (uiState.squadList.isNotEmpty()){
+                if (uiState.squadList.isNotEmpty()) {
                     SuperHeroesSquadList(
                         uiState.squadList,
                         onEndOfList = {},
