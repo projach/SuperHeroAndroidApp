@@ -89,7 +89,7 @@ dependencies {
     //navigation
     implementation(libs.navigation.compose)
 
-    //
+    //json serialization
     implementation(libs.kotlinx.serialization.json)
 
     debugImplementation(libs.androidx.ui.tooling)

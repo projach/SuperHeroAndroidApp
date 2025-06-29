@@ -14,7 +14,7 @@ import com.plum.superheroapp.ui.heroDetails.DetailsScreen
 import com.plum.superheroapp.ui.heroList.HeroListScreen
 import com.plum.superheroapp.ui.theme.SuperheroappTheme
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.serialization.Serializable
+
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
                 NavHost(
                     navController = navController,
                     startDestination = SuperHeroesList
-                ){
+                ) {
                     composable<SuperHeroesList> { HeroListScreen(navController) }
                     composable<SuperHeroDetails> { backStackEntry ->
                         val args = backStackEntry.toRoute<SuperHeroDetails>()
@@ -44,20 +44,9 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
-
             }
         }
     }
 }
 
-@Serializable
-object SuperHeroesList
-
-@Serializable
-data class SuperHeroDetails(
-    val id: Int,
-    val name: String,
-    val description: String,
-    val imgUrl: String,
-)
 
