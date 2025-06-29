@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.plum.superheroapp.R
 import com.plum.superheroapp.domain.model.SuperHeroModel
@@ -32,7 +32,7 @@ fun SuperHeroesSquadList(
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(
-            LocalContext.current.getString(R.string.my_squad),
+            stringResource(R.string.my_squad),
             Modifier.padding(start = 16.dp, top = 16.dp, bottom = 16.dp)
         )
         LazyRow {

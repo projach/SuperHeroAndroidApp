@@ -18,16 +18,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.plum.superheroapp.R
 import com.plum.superheroapp.ui.theme.Typography
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ConfirmView(
+fun PupUpView(
+    content: String,
+    leftText: String,
+    rightText: String,
     onConfirmation: () -> Unit,
-    onDismissal: () -> Unit
+    onDismissal: () -> Unit,
 ) {
     val openDialog = remember { mutableStateOf(true) }
 
@@ -46,7 +47,7 @@ fun ConfirmView(
             ) {
                 Column {
                     Text(
-                        text = LocalContext.current.getString(R.string.confirmation_label),
+                        text = content,
                         style = Typography.h3,
                         modifier = Modifier
                             .padding(6.dp)
@@ -64,7 +65,7 @@ fun ConfirmView(
                             },
                             modifier = Modifier.padding(8.dp),
                         ) {
-                            Text("Dismiss")
+                            Text(leftText)
                         }
                         TextButton(
                             onClick = {
@@ -73,7 +74,7 @@ fun ConfirmView(
                             },
                             modifier = Modifier.padding(8.dp),
                         ) {
-                            Text("Confirm")
+                            Text(rightText)
                         }
                     }
                 }

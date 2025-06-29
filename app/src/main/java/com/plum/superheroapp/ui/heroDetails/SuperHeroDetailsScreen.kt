@@ -16,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -24,8 +24,8 @@ import androidx.navigation.NavController
 import com.plum.superheroapp.R
 import com.plum.superheroapp.SuperHeroesList
 import com.plum.superheroapp.domain.model.SuperHeroModel
-import com.plum.superheroapp.ui.composables.ConfirmView
 import com.plum.superheroapp.ui.composables.HeroDetailsView
+import com.plum.superheroapp.ui.composables.PupUpView
 import com.plum.superheroapp.ui.composables.TopView
 import com.plum.superheroapp.ui.theme.BrandLight
 import com.plum.superheroapp.ui.theme.DangerLight
@@ -41,11 +41,15 @@ fun DetailsScreen(navController: NavController, superHero: SuperHeroModel) {
 
     if (uiState.isConfirmationNeeded) {
         Box {
-            ConfirmView(onConfirmation = {
-                viewModel.onConfirmation(true)
-            }, onDismissal = {
-                viewModel.onConfirmation(false)
-            })
+            PupUpView(
+                content = stringResource(R.string.confirmation_label),
+                leftText = stringResource(R.string.dismiss),
+                rightText = stringResource(R.string.confirm),
+                onConfirmation = {
+                    viewModel.onConfirmation(true)
+                }, onDismissal = {
+                    viewModel.onConfirmation(false)
+                })
         }
     }
 
@@ -77,10 +81,10 @@ fun DetailsScreen(navController: NavController, superHero: SuperHeroModel) {
             buttonColor = ButtonDefaults.buttonColors().copy(
                 containerColor = if (uiState.isHeroOnSquad) DangerLight else BrandLight
             ),
-            statusText = if (uiState.isHeroOnSquad) LocalContext.current.resources.getString(R.string.fire_from_squad)
-            else LocalContext.current.resources.getString(R.string.hire_to_squad),
+            statusText = if (uiState.isHeroOnSquad) stringResource(R.string.fire_from_squad)
+            else stringResource(R.string.hire_to_squad),
             descriptionTxt = uiState.superHero.description.ifEmpty {
-                LocalContext.current.resources.getString(
+                stringResource(
                     R.string.empty_bio
                 )
             }

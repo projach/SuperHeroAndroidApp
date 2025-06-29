@@ -14,7 +14,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,7 +44,7 @@ fun HeroListScreen(navController: NavController) {
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        LocalContext.current.getString(R.string.top_bar_label),
+                        stringResource(R.string.top_bar_label),
                         style = Typography.h6
                     )
                 },
