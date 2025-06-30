@@ -92,5 +92,9 @@ dependencies {
     //json serialization
     implementation(libs.kotlinx.serialization.json)
 
+    //http interceptor
+    implementation(libs.logging.interceptor)
+
+
     debugImplementation(libs.androidx.ui.tooling)
 }

@@ -1,10 +1,14 @@
 package com.plum.superheroapp.di
 
+import com.plum.superheroapp.BuildConfig
 import com.plum.superheroapp.data.source.remote.MarvelApi
+import com.plum.superheroapp.domain.MARVEL_URL
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
@@ -15,9 +19,25 @@ object MarvelNetworkModule {
 
     @Provides
     @Singleton
-    fun provideRetrofit(): Retrofit =
+    fun provideOkHttpClient(): OkHttpClient {
+        val okHttpClient = OkHttpClient.Builder()
+
+        if (BuildConfig.DEBUG) {
+            val logging = HttpLoggingInterceptor().apply {
+                level = HttpLoggingInterceptor.Level.BODY
+            }
+            okHttpClient.addInterceptor(logging)
+        }
+
+        return okHttpClient.build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit =
         Retrofit.Builder()
-            .baseUrl("https://gateway.marvel.com")
+            .client(okHttpClient)
+            .baseUrl(MARVEL_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
 
