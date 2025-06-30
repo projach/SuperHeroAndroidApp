@@ -2,11 +2,16 @@ package com.plum.superheroapp.data
 
 import com.plum.superheroapp.data.source.local.SuperHeroesSquadDao
 import com.plum.superheroapp.data.source.local.SuperHeroesSquadEntity
+import com.plum.superheroapp.data.source.local.sqlResultAsDataResult
 import com.plum.superheroapp.data.source.remote.MarvelApi
+import com.plum.superheroapp.data.source.remote.apiCallAsDataResult
+import com.plum.superheroapp.domain.ApiUtils
+import com.plum.superheroapp.domain.DataResult
 import com.plum.superheroapp.domain.SuperHeroesRepository
+import com.plum.superheroapp.domain.mapSuccess
 import com.plum.superheroapp.domain.model.SuperHeroModel
-import com.plum.superheroapp.domain.model.SuperHeroesModel
-import com.plum.superheroapp.domain.model.toModel
+import com.plum.superheroapp.domain.onSuccess
+import com.plum.superheroapp.domain.toMd5
 import javax.inject.Inject
 
 class SuperHeroesRepositoryImpl @Inject constructor(
@@ -14,28 +19,30 @@ class SuperHeroesRepositoryImpl @Inject constructor(
     private val superHeroesSquadDao: SuperHeroesSquadDao
 ) : SuperHeroesRepository {
 
-    private val superHeroes: MutableList<SuperHeroModel> = mutableListOf()
+    private val superHeroesMap: MutableMap<Int, SuperHeroModel> = mutableMapOf()
 
     override suspend fun fetchMarvelCharacters(
-        timeStamp: Long,
-        hash: String,
-        apiKey: String,
         limit: Int,
         offset: Int
-    ): List<SuperHeroModel> {
-        val characters = marvelApi.getCharacters(
-            timeStamp = timeStamp,
-            hash = hash,
-            apiKey = apiKey,
-            limit = limit,
-            offset = offset,
-            orderBy = "name"
-        )
-        if (characters.isSuccessful) {
-            superHeroes.addAll(characters.body()?.toModel()?.superHeroes ?: SuperHeroesModel().superHeroes)
-            return superHeroes
-        } else {
-            throw Exception("Call is not successful: ${characters.raw()}")
+    ): DataResult<List<SuperHeroModel>> {
+        val timeStamp = System.currentTimeMillis()
+        val hash = "${ApiUtils.timestamp}${ApiUtils.privateApiKey}${ApiUtils.publicApiKey}".toMd5()
+
+        return apiCallAsDataResult{
+            marvelApi.getCharacters(
+                timeStamp = timeStamp,
+                hash = hash,
+                apiKey = ApiUtils.publicApiKey,
+                limit = limit,
+                offset = offset,
+                orderBy = "name"
+            )
+        }.onSuccess {
+            val map = it?.toModel()?.superHeroes?.associateBy { hero -> hero.id } ?: emptyMap()
+            if (map.values.isNotEmpty())
+                superHeroesMap.putAll(map)
+        }.mapSuccess {
+            superHeroesMap.values.toList()
         }
     }
 
@@ -55,18 +62,22 @@ class SuperHeroesRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun deleteSquadSuperHero(id: Int) {
+    override suspend fun deleteSquadSuperHero(id: Int){
         superHeroesSquadDao.removeFavoriteSuperHero(id)
     }
 
-    override suspend fun getSuperHeroesSquad(): List<SuperHeroModel> {
-        return superHeroesSquadDao.getFavoriteSuperHeroes().map { it.toModel() }
+    override suspend fun getSuperHeroesSquad(): DataResult<List<SuperHeroModel>> {
+        return sqlResultAsDataResult {
+            superHeroesSquadDao.getFavoriteSuperHeroes().map { it.toModel() }
+        }
     }
 
-    override suspend fun getIsSuperHeroInSquad(id: Int): Boolean {
-        superHeroesSquadDao.getFavoriteSuperHeroes().forEach {
-            if (it.id == id) return true
+    override suspend fun getIsSuperHeroInSquad(id: Int): DataResult<Boolean> {
+        return sqlResultAsDataResult {
+            superHeroesSquadDao.getFavoriteSuperHeroes().forEach {
+                if (it.id == id) return@sqlResultAsDataResult true
+            }
+            return@sqlResultAsDataResult false
         }
-        return false
     }
 }
