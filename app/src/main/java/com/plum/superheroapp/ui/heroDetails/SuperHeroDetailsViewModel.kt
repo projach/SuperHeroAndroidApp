@@ -3,6 +3,8 @@ package com.plum.superheroapp.ui.heroDetails
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.plum.superheroapp.domain.model.SuperHeroModel
+import com.plum.superheroapp.domain.onError
+import com.plum.superheroapp.domain.onSuccess
 import com.plum.superheroapp.domain.usecases.DeleteSquadSuperHeroUseCase
 import com.plum.superheroapp.domain.usecases.GetIsSuperHeroInSquadUseCase
 import com.plum.superheroapp.domain.usecases.SetSquadSuperHeroUseCase
@@ -24,18 +26,26 @@ class SuperHeroDetailsViewModel @Inject constructor(
 
     fun getIsSuperHeroInSquad(superHero: SuperHeroModel) {
         viewModelScope.launch {
-            _uiState.value =
-                _uiState.value.copy(
-                    isHeroOnSquad = getIsSuperHeroInSquadUseCase.invoke(superHero.id),
-                    superHero = superHero
-                )
+            getIsSuperHeroInSquadUseCase.invoke(superHero.id).onSuccess {
+                _uiState.value =
+                    _uiState.value.copy(
+                        isHeroOnSquad = it?: false,
+                        superHero = superHero,
+                        hasError = false
+                    )
+            }.onError {
+                _uiState.value =
+                    _uiState.value.copy(
+                        hasError = true
+                    )
+            }
+
         }
     }
 
     fun onSquadButtonPress() {
         viewModelScope.launch {
             if (_uiState.value.isHeroOnSquad) {
-//                deleteSquadSuperHeroUseCase.invoke(superHero.id)
                 _uiState.value =
                     _uiState.value.copy(isConfirmationNeeded = true)
             } else {
@@ -54,8 +64,9 @@ class SuperHeroDetailsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             deleteSquadSuperHeroUseCase.invoke(uiState.value.superHero.id)
-            _uiState.value =
-                SuperHeroDetailsUiState(isHeroOnSquad = false, isConfirmationNeeded = false)
+            _uiState.value = _uiState.value.copy(
+                isHeroOnSquad = false, isConfirmationNeeded = false
+            )
         }
     }
 }

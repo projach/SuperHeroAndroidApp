@@ -24,6 +24,7 @@ import androidx.navigation.NavController
 import com.plum.superheroapp.R
 import com.plum.superheroapp.SuperHeroesList
 import com.plum.superheroapp.domain.model.SuperHeroModel
+import com.plum.superheroapp.ui.composables.ConfirmPopUpView
 import com.plum.superheroapp.ui.composables.HeroDetailsView
 import com.plum.superheroapp.ui.composables.PupUpView
 import com.plum.superheroapp.ui.composables.TopView
@@ -50,6 +51,20 @@ fun DetailsScreen(navController: NavController, superHero: SuperHeroModel) {
                 }, onDismissal = {
                     viewModel.onConfirmation(false)
                 })
+        }
+    }
+
+    if (uiState.hasError) {
+        Box {
+            ConfirmPopUpView(
+                stringResource(R.string.character_error),
+                stringResource(R.string.confirm)
+            ) {
+                navController.popBackStack(
+                    SuperHeroesList,
+                    false
+                )
+            }
         }
     }
 

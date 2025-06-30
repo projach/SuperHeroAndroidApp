@@ -1,5 +1,6 @@
 package com.plum.superheroapp.ui.heroList
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.plum.superheroapp.R
 import com.plum.superheroapp.SuperHeroDetails
+import com.plum.superheroapp.ui.composables.ConfirmPopUpView
 import com.plum.superheroapp.ui.composables.LoadingOverlay
 import com.plum.superheroapp.ui.composables.SuperHeroesList
 import com.plum.superheroapp.ui.composables.SuperHeroesSquadList
@@ -39,6 +41,23 @@ fun HeroListScreen(navController: NavController) {
         onPauseOrDispose {}
     }
 
+    if (uiState.error.hasError) {
+        val errorMessage = when (uiState.error){
+            ErrorType.CHARACTERS -> stringResource(R.string.api_error)
+            ErrorType.SQUAD -> stringResource(R.string.query_error)
+            ErrorType.NONE -> ""
+        }
+
+        Box {
+            ConfirmPopUpView(
+                content = errorMessage,
+                text = stringResource(R.string.try_again)
+            ) {
+                viewModel.loadScreen()
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -54,7 +73,6 @@ fun HeroListScreen(navController: NavController) {
             )
         }
     ) { innerPadding ->
-
         LoadingOverlay(
             isLoading = uiState.isLoading,
             modifier = Modifier

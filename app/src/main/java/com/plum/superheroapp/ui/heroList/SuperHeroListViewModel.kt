@@ -2,7 +2,8 @@ package com.plum.superheroapp.ui.heroList
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.plum.superheroapp.BuildConfig
+import com.plum.superheroapp.domain.onError
+import com.plum.superheroapp.domain.onSuccess
 import com.plum.superheroapp.domain.usecases.GetSquadSuperHeroesUseCase
 import com.plum.superheroapp.domain.usecases.GetSuperHeroesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,65 +21,88 @@ class SuperHeroListViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(SuperHeroListUiState())
     val uiState: StateFlow<SuperHeroListUiState> get() = _uiState.asStateFlow()
 
-    private var currentOffset = 100
+    private var currentOffset = 30
 
     init {
         loadScreen()
     }
 
     fun loadScreen() {
+        _uiState.value = _uiState.value.copy(
+            isLoading = true
+        )
+
         viewModelScope.launch {
-            _uiState.value = SuperHeroListUiState(
-                isLoading = true
-            )
-
-            val superHeroes = getSuperHeroesUseCase.invoke(
-                privateApiKey = BuildConfig.PRIVATE_API_KEY,
-                publicApiKey = BuildConfig.PUBLIC_API_KEY,
-                limit = MAX_CHARACTERS,
-                offset = currentOffset
-            )
-            currentOffset += OFFSET_STEP
-
-            val squadSuperHeroes = getSquadSuperHeroesUseCase.invoke()
-
-            _uiState.value = SuperHeroListUiState(
-                isLoading = false,
-                heroesList = superHeroes,
-                squadList = squadSuperHeroes
-            )
+            getSquad()
+            getHeroes()
         }
     }
 
     fun refreshSquad() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                squadList = getSquadSuperHeroesUseCase.invoke()
-            )
+            getSquad()
         }
     }
 
     fun refreshCharacters() {
         _uiState.value = _uiState.value.copy(
-            isLoading = true
+            isLoading = true,
+            error = ErrorType.NONE
         )
         viewModelScope.launch {
-            val superHeroes = getSuperHeroesUseCase.invoke(
-                privateApiKey = BuildConfig.PRIVATE_API_KEY,
-                publicApiKey = BuildConfig.PUBLIC_API_KEY,
-                limit = MAX_CHARACTERS,
-                offset = currentOffset
-            )
-            currentOffset += OFFSET_STEP
+            getHeroes()
+        }
+    }
+
+    private suspend fun getSquad(){
+        getSquadSuperHeroesUseCase.invoke().onSuccess { squadList ->
+            if (squadList.isNullOrEmpty()){
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = ErrorType.SQUAD
+                )
+                return@onSuccess
+            }
             _uiState.value = _uiState.value.copy(
                 isLoading = false,
-                heroesList = superHeroes
+                squadList = squadList
+            )
+        }.onError {
+            _uiState.value = _uiState.value.copy(
+                isLoading = false,
+                error = ErrorType.SQUAD
+            )
+        }
+    }
+
+    private suspend fun getHeroes(){
+        getSuperHeroesUseCase.invoke(
+            limit = MAX_CHARACTERS,
+            offset = currentOffset
+        ).onSuccess { heroList ->
+            if (heroList.isNullOrEmpty()){
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = ErrorType.CHARACTERS
+                )
+                return@onSuccess
+            }
+            _uiState.value = _uiState.value.copy(
+                isLoading = false,
+                heroesList = heroList
+            )
+            currentOffset += OFFSET_STEP
+        }.onError {
+            _uiState.value = _uiState.value.copy(
+                isLoading = false,
+                error = ErrorType.CHARACTERS
             )
         }
     }
 
     companion object{
-        private const val OFFSET_STEP = 100
-        private const val MAX_CHARACTERS = 100
+        //should be the same
+        private const val OFFSET_STEP = 30
+        private const val MAX_CHARACTERS = 30
     }
 }
