@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.plum.superheroapp.data.source.local.SuperHeroesSquadDao
 import com.plum.superheroapp.data.source.local.SuperHeroesSquadDatabase
+import com.plum.superheroapp.domain.DATABASE_NAME
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -20,7 +21,7 @@ object SuperHeroSquadDatabaseModule{
         Room.databaseBuilder(
             context,
             SuperHeroesSquadDatabase::class.java,
-            "super-hero-database"
+            DATABASE_NAME
         ).build()
 
     @Provides

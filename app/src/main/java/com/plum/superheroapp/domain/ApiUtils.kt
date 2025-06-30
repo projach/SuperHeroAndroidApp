@@ -5,7 +5,7 @@ import java.security.MessageDigest
 
 object ApiUtils{
     fun getMd5Hash(value: String): String {
-        val md = MessageDigest.getInstance("MD5")
+        val md = MessageDigest.getInstance(MD5_ENCRYPTION)
         return md.digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
     }
 

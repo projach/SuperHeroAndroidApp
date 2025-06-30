@@ -21,7 +21,7 @@ class SuperHeroListViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(SuperHeroListUiState())
     val uiState: StateFlow<SuperHeroListUiState> get() = _uiState.asStateFlow()
 
-    private var currentOffset = 30
+    private var currentOffset = OFFSET_STEP
 
     init {
         loadScreen()

@@ -7,7 +7,6 @@ import androidx.room.Query
 
 @Dao
 interface SuperHeroesSquadDao {
-    //maybe use flow
     @Query("SELECT * FROM superheroessquadentity")
     suspend fun getFavoriteSuperHeroes(): List<SuperHeroesSquadEntity>
 

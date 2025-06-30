@@ -7,9 +7,7 @@ data class SuperHeroesModel(
     val offset: Int = INVALID_INT,
     val limit: Int = INVALID_INT,
     val superHeroes: List<SuperHeroModel> = listOf()
-) {
-    fun isValid() = (offset == INVALID_INT && limit == INVALID_INT && superHeroes.isNotEmpty())
-}
+)
 
 data class SuperHeroModel(
     val id: Int = INVALID_INT,
