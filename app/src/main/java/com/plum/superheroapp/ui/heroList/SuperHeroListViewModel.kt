@@ -56,7 +56,7 @@ class SuperHeroListViewModel @Inject constructor(
 
     private suspend fun getSquad(){
         getSquadSuperHeroesUseCase.invoke().onSuccess { squadList ->
-            if (squadList.isNullOrEmpty()){
+            if (squadList == null){
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     error = ErrorType.SQUAD
